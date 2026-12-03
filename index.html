@@ -157,9 +157,15 @@ new GLTFLoader().load('watch.glb', gltf => {
   model.updateMatrixWorld(true);
   // Saatin arka yüzü de görünsün diye iki taraflı çiz
   // Çelik görünüm: iki taraflı, metalik, orta pürüzlülük
+  // Dokuyu koru: mevcut malzemeyi değiştirmek yerine metalik/pürüzlülük ve çift taraf ayarla
   model.traverse(o => {
-    if (o.isMesh) o.material = new THREE.MeshStandardMaterial({
-      color: 0xc8c8ce, metalness: 0.9, roughness: 0.3, side: THREE.DoubleSide
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach(mat => {
+      if (mat.map) mat.color.set(0xffffff); // doku renk taşısın
+      mat.side = THREE.DoubleSide;
+      if ('metalness' in mat) { mat.metalness = 0.6; mat.roughness = 0.35; }
+      mat.needsUpdate = true;
     });
   });
   const box = new THREE.Box3().setFromObject(model);
